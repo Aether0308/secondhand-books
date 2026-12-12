@@ -101,8 +101,9 @@ st.markdown(
     .cover-title  { font-size: 1.25rem; font-weight: 700; line-height: 1.35; }
     .cover-author { font-size: .8rem; opacity: .9; }
     .info { padding: .8rem 1rem 1rem 1rem; }
-    .price { font-size: 1.35rem; font-weight: 700; color: #2F5D50; }
-    .orig  { font-size: .85rem; color: #9A8F7E; text-decoration: line-through; margin-left: .4rem; }
+    .price { font-size: 1.35rem; font-weight: 700; color: #2F5D50; white-space: nowrap; }
+    .orig  { font-size: .85rem; color: #9A8F7E; text-decoration: line-through;
+             margin-left: .4rem; white-space: nowrap; display: inline-block; }
     .save  { font-size: .85rem; color: #B04A2E; margin-top: .1rem; }
     .meta  { font-size: .85rem; color: #6B6255; margin-top: .3rem; }
     .reason {
@@ -315,7 +316,7 @@ with tab_rec:
                       meta=f"推薦分數 {r['分數']}", reasons=r["推薦原因"])
             for r in recs
         ]
-        show_cards(cards, per_row=5)
+        show_cards(cards, per_row=4)
 
 # =========================================================
 # 分頁：搜尋（第 14 章、第 8、9 章）
