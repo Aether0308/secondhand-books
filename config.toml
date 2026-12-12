@@ -1,0 +1,8 @@
+# 二手書循環站的網站主題：書香配色
+[theme]
+base = "light"
+primaryColor = "#2F5D50"              # 墨綠：按鈕、選取中的分頁
+backgroundColor = "#FAF6EE"           # 米白：像紙張的底色
+secondaryBackgroundColor = "#EFE7D6"  # 淺卡其：輸入框、側邊區塊
+textColor = "#2B2620"                 # 深咖啡：文字
+font = "serif"                        # 襯線字型（明體風格）
