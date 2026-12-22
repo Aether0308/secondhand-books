@@ -89,6 +89,47 @@ border-radius:8px;color:#52685f;font-size:13px}
 .hero{padding:20px}.hero h1{font-size:1.65rem}
 .block-container{padding-left:1rem;padding-right:1rem}
 .book{min-height:0}.pagehead{padding:15px}}
+
+:root{--ink:#182d52;--blue:#324fbd;--line:#dfe5f0}
+.stApp{background:#f6f8fd;color:var(--ink)}
+[data-testid="stHeader"]{background:transparent;pointer-events:none}
+[data-testid="stHeader"] *{pointer-events:auto}
+.block-container{max-width:1370px;padding:3.7rem 3.5rem 5rem}
+[data-testid="stSidebar"]{background:white;border-right:1px solid var(--line)}
+[data-testid="stSidebar"] [data-testid="stSidebarUserContent"]{padding-top:1.2rem}
+h1,h2,h3{color:var(--ink);letter-spacing:.01em}
+.brand{font-size:21px;font-weight:800;letter-spacing:1px;display:flex;align-items:center;gap:10px}
+.brand i{display:inline-block;width:35px;height:35px;border-radius:11px;background:linear-gradient(75deg,#395bb9 43%,white 44% 47%,#395bb9 48%);border:7px solid #395bb9}
+.hero{background:#1c336b url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MjAgMjEwIj4KPGNpcmNsZSBjeD0iMjM4IiBjeT0iMTI1IiByPSIxMTYiIGZpbGw9IiMzMDQ5OTkiLz48Y2lyY2xlIGN4PSIzMDgiIGN5PSI1MiIgcj0iMjkiIGZpbGw9IiNmZmNlNjUiLz4KPHBhdGggZD0iTTM0IDE3OEg0MDJNNzAgMTg1SDM1MiIgc3Ryb2tlPSIjOWNiYWVmIiBzdHJva2Utd2lkdGg9IjIiLz4KPGcgc3Ryb2tlPSIjMTQyOTU0IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgo8cGF0aCBmaWxsPSIjZjE4YjY4IiBkPSJNOTUgMTM5aDE2NXYzOEg5NXEtMTgtMTkgMC0zOFoiLz48cGF0aCBmaWxsPSIjZmZmMGNhIiBkPSJNMTA2IDE0NmgxNTR2MjRIMTA2cS0xMi0xMiAwLTI0WiIvPgo8cGF0aCBmaWxsPSIjNmJjNmMwIiBkPSJNNzAgMTA3aDE2NHExOCAxNSAwIDMySDcwWiIvPjxwYXRoIGZpbGw9IiNmZmY4ZTUiIGQ9Ik03MCAxMTNoMTUzcTEyIDEwIDAgMjBINzBaIi8+CjxwYXRoIGZpbGw9IiNmZmNiNjIiIGQ9Ik05NiA3MmgxMzd2MzVIOTZxLTE2LTE3IDAtMzVaIi8+PHBhdGggZmlsbD0iI2ZmZjhlNSIgZD0iTTEwNSA3OWgxMjh2MjFIMTA1cS0xMC0xMCAwLTIxWiIvPgo8cGF0aCBmaWxsPSIjZjE2ZDYxIiBkPSJNMTMzIDg3aDIwdjM2bC0xMC04LTEwIDhaIi8+CjxnIHRyYW5zZm9ybT0icm90YXRlKC0xMyAyOTMgMTc2KSI+PHJlY3QgeD0iMjcxIiB5PSI0NiIgd2lkdGg9IjM2IiBoZWlnaHQ9IjEzMSIgcng9IjUiIGZpbGw9IiNhMGFiZmMiLz48cGF0aCBkPSJNMjcyIDYwaDM0bS0zNCA2aDM0bS0zNCA5MmgzNCIvPjxjaXJjbGUgY3g9IjI4OSIgY3k9Ijg3IiByPSI3IiBmaWxsPSIjZmZmNmQ1Ii8+PC9nPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgxNCAzMTggMTczKSI+PHJlY3QgeD0iMzA5IiB5PSI4MCIgd2lkdGg9IjMwIiBoZWlnaHQ9Ijk2IiByeD0iNCIgZmlsbD0iIzcyY2JjMCIvPjxwYXRoIGQ9Ik0zMDkgOTRoMzBtLTMwIDYzaDMwIi8+PC9nPjwvZz4KPHBhdGggZmlsbD0iI2ZmZjRiZSIgZD0ibTYzIDM0IDQgMTQgMTQgNC0xNCA0LTQgMTQtNC0xNC0xNC00IDE0LTRaTTM2OCA5MGwzIDkgOSAzLTkgMy0zIDktMy05LTktMyA5LTNaTTE4MCAyMGwzIDkgOSAzLTkgMy0zIDktMy05LTktMyA5LTNaIi8+PC9zdmc+) right 4% center/auto 103% no-repeat;border-radius:22px;padding:30px 36px;margin:0;box-shadow:0 8px 24px #20397712}
+.hero small{color:#a6e3de;font-size:11px;letter-spacing:.19em}
+.hero h1{font-size:clamp(26px,2.75vw,44px);line-height:1.3;padding:0;margin:10px 0}
+.hero p{color:#e1eaff;font-size:15px}
+.pagehead{border:1px solid var(--line);border-left:5px solid var(--blue);margin:0}
+.pagehead p,.sub{color:#5d6c89}
+[data-testid="stMetric"]{border:1px solid var(--line);padding:12px 18px;border-radius:15px}
+[data-testid="stMetricValue"]{font-size:1.55rem;font-weight:700;color:var(--ink)}
+[data-testid="stMetricLabel"] p{color:#586b8c}
+[data-testid="stSidebar"] [role="radiogroup"] label{padding:5px 10px;border-radius:9px;width:100%}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:#eaf0ff;color:#2846a5;font-weight:700}
+.book{position:relative;overflow:hidden;border:1px solid var(--line);padding:20px 22px;box-shadow:0 4px 14px #192e5306;min-height:252px}
+.book:before{content:"";position:absolute;top:0;left:0;width:5px;height:100%;background:var(--spine)}
+.book h3{line-height:1.4;min-height:2.8em}
+.tag,.badge{background:#edf1ff;color:#314a93;border-radius:6px}
+.amount{color:#234cb3;font-variant-numeric:tabular-nums}
+[data-testid="stExpander"]{background:#fff;border-radius:12px}
+@media(max-width:1160px){.hero{background-size:40% auto;background-position:right center}.hero p{max-width:60%}.block-container{padding-inline:1.5rem}}
+@media(max-width:750px){.hero{padding:20px;background-image:none}.hero p{max-width:100%;font-size:14px}.hero h1{font-size:25px}.block-container{padding:3.8rem 1rem}.book{min-height:0}.book h3{min-height:0}}
+.hero{margin-bottom:14px}
+.brand{padding-bottom:16px}
+.brand i{background:linear-gradient(90deg,white 44%,#395bb9 44% 56%,white 56%);border:8px solid #395bb9}
+@media(max-width:750px){
+.hero h1{font-size:clamp(18px,5.55vw,25px)}
+.hero p{font-size:13px}
+.st-key-shelf_stats [data-testid="stHorizontalBlock"]{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+.st-key-shelf_stats [data-testid="stColumn"]{width:100%!important;min-width:0!important}
+.st-key-shelf_stats [data-testid="stMetric"]{padding:8px 12px}
+.st-key-shelf_stats [data-testid="stMetricValue"]{font-size:1.25rem}
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -297,7 +338,7 @@ def listing_card(row, prefix):
     )
 
     st.markdown(f"""
-<div class="book">
+<div class="book" style="--spine:{('#5778d5','#ec9174','#4bb5a5','#9277cc')[int(hashlib.sha256(str(row['isbn']).encode()).hexdigest()[:2],16)%4]}">
 <span class="tag">{esc(row['category'])}</span>
 <h3>{esc(row['title'])}</h3>
 <div class="sub">{esc(row['author'])} · {esc(row['condition'])}</div>
@@ -407,27 +448,22 @@ def cart_panel():
         st.info("請先處理已變更的刊登及金額。")
         return
 
+    def submit_order():
+        if not st.session_state.get("checkout_confirm"):
+            st.warning("請先確認訂單內容")
+            return
+        result = ask(service.checkout, path, uid, cart, limit,
+                     st.session_state.get("checkout_note", ""))
+        if result:
+            st.session_state.cart = {}
+            st.session_state.pop("limit", None)
+            st.session_state.notice = f"已建立 {len(result)} 筆訂單，請前往我的交易。"
+
     with st.form("checkout", clear_on_submit=True):
-        note = st.text_area(
-            "訂單備註",
-            max_chars=300,
-            help="所有相關賣家均可看到備註，請勿填寫敏感資料。",
-        )
-
-        confirm = st.checkbox("確認書籍、金額及面交交易方式")
-
-        if st.form_submit_button("確認送出訂單", type="primary"):
-            if not confirm:
-                st.warning("請先確認訂單內容")
-            else:
-                result = ask(
-                    service.checkout, path, uid, cart, limit, note
-                )
-
-                if result:
-                    st.session_state.cart = {}
-                    st.session_state.pop("limit", None)
-                    refresh(f"已建立 {len(result)} 筆訂單，請前往我的交易。")
+        st.text_area("訂單備註", key="checkout_note", max_chars=300,
+                     help="所有相關賣家均可看到備註，請勿填寫敏感資料。")
+        st.checkbox("確認書籍、金額及面交交易方式", key="checkout_confirm")
+        st.form_submit_button("確認送出訂單", type="primary", on_click=submit_order)
 
 
 def account_panel():
@@ -653,8 +689,8 @@ def optimization_panel(candidates, profile):
     wishes = st.multiselect(
         "個人想買清單 · 每本加 30 分",
         eligible,
-        format_func=lambda x: f"{titles[x]} · {x}",
         placeholder="選擇想買的書（可以多選）",
+        format_func=lambda x: f"{titles[x]} · {x}",
     )
 
     grouped = st.toggle("考慮書況（分組背包）", value=False)
@@ -811,9 +847,9 @@ def recommendation_page():
     selection = st.multiselect(
         "下學期預計修習的課程",
         list(course_names),
+        placeholder="選擇課程（可以多選）",
         format_func=lambda x: course_names[x],
         key="courses_" + mode + uid,
-        placeholder="選擇課程（可以多選）",
     )
 
     agent = RecommendAgent(path, demo)
@@ -873,7 +909,8 @@ def recommendation_page():
 
 
 def shelf_page():
-    stats = st.columns(4)
+    with st.container(key='shelf_stats'):
+        stats = st.columns(4)
     stats[0].metric("販售中", f"{len(listings):,} 本")
     stats[1].metric("可選書種", len({r["isbn"] for r in listings}))
     stats[2].metric("收錄課程", len(courses))
@@ -897,10 +934,8 @@ def shelf_page():
 
     order = c.selectbox("排序", ["最低價", "最高價", "最高折扣"])
 
-    method = st.radio(
-        "ISBN 碰撞處置", ["開放定址", "鏈結法"],
-        horizontal=True,
-    )
+    with st.expander("進階設定 · ISBN 碰撞處置"):
+        method = st.radio("ISBN 碰撞處置", ["開放定址", "鏈結法"], horizontal=True)
 
     engine = build_engine(
         books, listings, "open" if method == "開放定址" else "chain"
@@ -918,25 +953,27 @@ def shelf_page():
     elif order == "最高折扣":
         rows.sort(key=lambda r: r["price"] / r["original_price"])
 
-    st.subheader(f"找到 {len(rows)} 筆刊登")
-
-    a, b, c = st.columns(3)
-    a.metric("二分搜尋 · 邊界比較", detail["binary"])
-    b.metric(
-        "反轉索引 · 詞項查找",
-        len(detail["tokens"]) if detail["keyword_used"] else "未使用",
-    )
-    c.metric(
-        "雜湊 · 探查位置",
-        len(detail["route"]) if detail["isbn_used"] else "未使用",
-    )
-
-    st.caption(
-        f"價格候選 {detail['scanned']} 筆 · "
-        f"合併排序比較 {detail['sort']} 次"
-    )
-
+    count = max(1, (len(rows) + 11) // 12)
+    left, right = st.columns([4, 1])
+    left.subheader(f"找到 {len(rows)} 筆刊登")
+    number = right.selectbox("頁次", range(1, count + 1), format_func=lambda n: f"第 {n} / {count} 頁", label_visibility="collapsed")
     with st.expander("查看這次搜尋的演算法過程"):
+        a, b, c = st.columns(3)
+        a.metric("二分搜尋 · 邊界比較", detail["binary"])
+        b.metric(
+            "反轉索引 · 詞項查找",
+            len(detail["tokens"]) if detail["keyword_used"] else "未使用",
+        )
+        c.metric(
+            "雜湊 · 探查位置",
+            len(detail["route"]) if detail["isbn_used"] else "未使用",
+        )
+
+        st.caption(
+            f"價格候選 {detail['scanned']} 筆 · "
+            f"合併排序比較 {detail['sort']} 次"
+        )
+
         st.write(f"價格半開區間 [{detail['start']}, {detail['end']})")
 
         for token, matches in detail["tokens"].items():
@@ -947,9 +984,6 @@ def shelf_page():
 
         st.caption("詞項查找、探查與二分比較使用不同計量單位。")
         st.caption("中文採相鄰雙字交集，英文採完整單字。")
-
-    count = max(1, (len(rows) + 11) // 12)
-    number = st.selectbox("頁次", range(1, count + 1))
 
     cards(rows[(number - 1) * 12:number * 12], "shelf")
 
@@ -1322,7 +1356,7 @@ def experiment_page():
         st.success(f"本次實驗耗時 {st.session_state.elapsed:.2f} 秒")
     elif (ROOT / "results.csv").exists():
         df = pd.read_csv(ROOT / "results.csv", encoding="utf-8-sig")
-        st.caption("目前顯示原版歷史量測，請執行新實驗取得新版結果。")
+        st.caption("隨附實測結果 · 5 種資料量 × 3 種搜尋法，每組 500 次成功查詢。時間不含索引建立。")
     else:
         df = pd.DataFrame()
 
@@ -1338,7 +1372,7 @@ def experiment_page():
     chart = alt.Chart(df).mark_line(point=True).encode(
         x=alt.X("資料量:Q", title="資料量"),
         y=alt.Y(f"{metric}:Q", scale=alt.Scale(type="log")),
-        color=alt.Color("方法:N"),
+        color=alt.Color("方法:N", scale=alt.Scale(range=["#365cc0", "#008675", "#d36c35"])),
         tooltip=["資料量", "方法", metric],
     ).properties(height=360)
 
@@ -1355,7 +1389,7 @@ def experiment_page():
     st.caption("固定種子可重現資料，實際時間受電腦負載影響。")
 
 
-st.sidebar.title("📚 循環站")
+st.sidebar.markdown('<div class="brand"><i></i>二手書循環站</div>', unsafe_allow_html=True)
 
 modes = ["教學體驗", "校園交易"] if DEMO.exists() else ["校園交易"]
 mode = st.sidebar.radio("使用環境", modes, key="mode")
@@ -1474,8 +1508,8 @@ if page == "探索書架":
     st.markdown("""
 <div class="hero">
 <small>CAMPUS BOOK EXCHANGE</small>
-<h1>讓好書，繼續被閱讀。</h1>
-<p>找到需要的課本，讓有限的購書預算發揮價值。</p>
+<h1>讓課本，遇見下一位讀者。</h1>
+<p>依課程找書、比較書況，把預算留給最需要的書。</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -1500,7 +1534,8 @@ descriptions = {
     "書目與課程匯入": "管理正式書目、課程及指定用書。",
 }
 
-page_header(page, descriptions[page])
+if page != "探索書架":
+    page_header(page, descriptions[page])
 
 try:
     books = market.query(
