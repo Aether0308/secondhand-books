@@ -170,7 +170,7 @@ def render_matrix(result):
         st.dataframe(
             result["backtrack"],
             hide_index=True,
-            width="stretch",
+            use_container_width=True,
         )
 
 
@@ -299,12 +299,12 @@ def render_comparison(result, baseline, budget):
         ],
     ).properties(height=260)
 
-    st.altair_chart(chart, width="stretch")
+    st.altair_chart(chart, use_container_width=True)
 
     st.dataframe(
         data,
         hide_index=True,
-        width="stretch",
+        use_container_width=True,
     )
 
     difference = result["value"] - baseline["value"]
@@ -349,7 +349,7 @@ def render_example():
             for item in items
         ],
         hide_index=True,
-        width="stretch",
+        use_container_width=True,
     )
 
     render_comparison(result, baseline, budget)

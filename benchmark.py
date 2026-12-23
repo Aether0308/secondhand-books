@@ -1,9 +1,11 @@
-"""第 9 章：使用手寫排序及搜尋演算法進行效率實驗。"""
+"""第 9 章：成功／失敗查詢、碰撞率及索引記憶體效率實驗。"""
 
 import argparse
 import csv
 import random
 import time
+import tracemalloc
+from threading import Lock
 
 from search import HashTable, next_prime, merge_sort
 
@@ -11,6 +13,10 @@ from search import HashTable, next_prime, merge_sort
 SIZES = [1000, 5000, 10000, 50000, 100000]
 QUICK_SIZES = [1000, 5000, 10000]
 QUERIES = 500
+LOW_ISBN = 9780000000000
+HIGH_ISBN = 9790000000000
+
+TRACE_LOCK = Lock()
 
 
 def linear_search(items, target):
@@ -45,6 +51,60 @@ def binary_search(sorted_items, target):
     return -1, steps
 
 
+def measure_build(factory):
+    """
+    回傳 (結果, 建立時間奈秒, 記憶體淨增量 KB)。
+
+    使用 tracemalloc 量測建立前後所追蹤的 Python 物件淨增量，
+    不含完整程序記憶體及作業系統配置成本。1 KB = 1024 位元組。
+    """
+    with TRACE_LOCK:
+        own = not tracemalloc.is_tracing()
+
+        if own:
+            tracemalloc.start()
+
+        try:
+            before = tracemalloc.get_traced_memory()[0]
+            started = time.perf_counter_ns()
+            result = factory()
+            elapsed = time.perf_counter_ns() - started
+            delta = tracemalloc.get_traced_memory()[0] - before
+        finally:
+            if own:
+                tracemalloc.stop()
+
+    return result, elapsed, max(0, delta) / 1024
+
+
+def make_table(values):
+    """預先配置容量，使負載率不超過 0.7，避免實驗中途擴充。"""
+    table = HashTable(next_prime((10 * len(values) + 6) // 7), "chain")
+
+    for isbn in values:
+        table.put(isbn, True)
+
+    return table
+
+
+def probe(method, target, values, ordered, table):
+    """回傳 (是否找到, 比較或探查次數)。"""
+    if method == "線性搜尋":
+        pos, steps = linear_search(values, target)
+        return pos >= 0 and values[pos] == target, steps
+
+    if method == "二分搜尋":
+        pos, steps = binary_search(ordered, target)
+        return pos >= 0 and ordered[pos] == target, steps
+
+    value, route = table.get(target)
+    return value is True, len(route)
+
+
+def average_us(elapsed, count):
+    return max(0.001, round(elapsed / count / 1000, 3))
+
+
 def measure(sizes=None, queries=QUERIES, seed=42):
     sizes = SIZES if sizes is None else list(sizes)
 
@@ -63,13 +123,13 @@ def measure(sizes=None, queries=QUERIES, seed=42):
 
         values = [
             str(value) for value in rng.sample(
-                range(9780000000000, 9790000000000), n
+                range(LOW_ISBN, HIGH_ISBN), n
             )
         ]
 
-        started = time.perf_counter_ns()
-        ordered, sort_steps = merge_sort(values)
-        sort_time = time.perf_counter_ns() - started
+        (ordered, sort_steps), sort_time, sort_kb = measure_build(
+            lambda: merge_sort(values)
+        )
 
         if any(
             ordered[i - 1] > ordered[i]
@@ -77,62 +137,77 @@ def measure(sizes=None, queries=QUERIES, seed=42):
         ):
             raise RuntimeError("合併排序結果不正確")
 
-        started = time.perf_counter_ns()
+        table, hash_time, hash_kb = measure_build(
+            lambda: make_table(values)
+        )
 
-        capacity = next_prime((10 * n + 6) // 7)
-        table = HashTable(capacity, "chain")
+        if queries <= n:
+            targets = rng.sample(values, queries)
+        else:
+            targets = [rng.choice(values) for _ in range(queries)]
 
-        for isbn in values:
-            table.put(isbn, True)
+        existing = set(values)
+        missing = []
 
-        hash_time = time.perf_counter_ns() - started
-        targets = rng.sample(values, min(queries, n))
+        while len(missing) < queries:
+            code = str(rng.randrange(LOW_ISBN, HIGH_ISBN))
+            if code not in existing:
+                missing.append(code)
 
-        for method, build, comparisons in (
-            ("線性搜尋", 0, 0),
-            ("二分搜尋", sort_time, sort_steps),
-            ("雜湊", hash_time, 0),
+        for method, build, comparisons, memory in (
+            ("線性搜尋", 0, 0, 0.0),
+            ("二分搜尋", sort_time, sort_steps, sort_kb),
+            ("雜湊", hash_time, 0, hash_kb),
         ):
             total = 0
             started = time.perf_counter_ns()
 
             for target in targets:
-                if method == "線性搜尋":
-                    pos, steps = linear_search(values, target)
-                    valid = pos >= 0 and values[pos] == target
+                found, steps = probe(method, target, values, ordered, table)
 
-                elif method == "二分搜尋":
-                    pos, steps = binary_search(ordered, target)
-                    valid = pos >= 0 and ordered[pos] == target
-
-                else:
-                    value, route = table.get(target)
-                    steps = len(route)
-                    valid = value is True
-
-                if not valid:
+                if not found:
                     raise RuntimeError("搜尋結果驗證失敗")
 
                 total += steps
 
             elapsed = time.perf_counter_ns() - started
 
+            miss_total = 0
+            miss_correct = 0
+            started = time.perf_counter_ns()
+
+            for target in missing:
+                found, steps = probe(method, target, values, ordered, table)
+
+                if found:
+                    raise RuntimeError("不存在的 ISBN 被誤判為命中")
+
+                miss_total += steps
+                miss_correct += 1
+
+            miss_elapsed = time.perf_counter_ns() - started
+            hashed = method == "雜湊"
+
             results.append({
                 "資料量": n,
                 "方法": method,
                 "平均比較次數": round(total / len(targets), 3),
-                "平均時間（微秒）": max(
-                    0.001,
-                    round(elapsed / len(targets) / 1000, 3),
+                "平均時間（微秒）": average_us(elapsed, len(targets)),
+                "失敗平均比較次數": round(miss_total / len(missing), 3),
+                "失敗平均時間（微秒）": average_us(
+                    miss_elapsed, len(missing)
                 ),
                 "建表時間（毫秒）": round(build / 1000000, 3),
                 "排序比較次數": comparisons,
                 "查詢次數": len(targets),
                 "正確查詢數": len(targets),
-                "雜湊容量": table.size if method == "雜湊" else 0,
-                "雜湊碰撞筆數": (
-                    table.collisions if method == "雜湊" else 0
-                ),
+                "失敗查詢數": len(missing),
+                "正確未命中數": miss_correct,
+                "雜湊容量": table.size if hashed else 0,
+                "雜湊碰撞筆數": table.collisions if hashed else 0,
+                "負載率": round(table.load_factor, 6) if hashed else None,
+                "碰撞率": round(table.collisions / n, 6) if hashed else None,
+                "索引記憶體（KB）": round(memory, 3),
             })
 
     return results
@@ -175,7 +250,9 @@ if __name__ == "__main__":
         data = run(args.output, args.apply, args.quick)
 
         if data:
-            print(f"完成 {len(data)} 組量測")
+            print(f"完成 {len(data)} 組量測，已寫入 {args.output}")
 
+    except FileExistsError:
+        parser.error("輸出檔已存在，請使用 --output 指定新檔名")
     except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))

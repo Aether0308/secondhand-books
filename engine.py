@@ -1,12 +1,17 @@
 """搜尋索引、關聯規則及可解釋的推薦代理。"""
 
 from collections import Counter, defaultdict
+from heapq import merge
 from itertools import permutations
 import re
 
 from market import query
 from optimizer import Item
 from search import HashTable, InvertedIndex, lower_bound, merge_sort
+
+
+def listing_key(row):
+    return row["price"], row["listing_id"]
 
 
 class SearchEngine:
@@ -25,10 +30,17 @@ class SearchEngine:
             )
             self.table.put(isbn, book)
 
+        # 手寫合併排序建立全域價格索引。
         self.items, self.sort_comparisons = merge_sort(
-            listings, key=lambda row: (row["price"], row["listing_id"])
+            listings, key=listing_key
         )
         self.prices = [row["price"] for row in self.items]
+
+        # ISBN → 已依 (價格, 刊登編號) 排序的刊登串列。
+        # 由排序後的 items 依序加入，因此每個串列天然有序。
+        self.by_isbn = defaultdict(list)
+        for row in self.items:
+            self.by_isbn[row.get("isbn")].append(row)
 
     def keyword(self, words, include_author=False):
         index = self.catalog_index if include_author else self.index
@@ -43,8 +55,22 @@ class SearchEngine:
 
     def search(self, words="", isbn="", low=0, high=100000,
                category="全部"):
-        """書架實際使用的複合搜尋。"""
-        rows, steps, start, end = self.price_range(low, high)
+        """
+        書架實際使用的複合搜尋。
+
+        - 沒有關鍵字及 ISBN：兩次二分搜尋取得價格區間。
+        - 有 ISBN：透過雜湊確認書目，再直接取該 ISBN 的刊登串列。
+        - 有關鍵字：反轉索引取得 ISBN 集合，多路合併各刊登串列。
+
+        scanned 為實際檢查的刊登筆數。
+        """
+        if low > high:
+            raise ValueError("最低價不能大於最高價")
+
+        start, first = lower_bound(self.prices, low)
+        end, second = lower_bound(self.prices, high + 1)
+        steps = first + second
+
         allowed = None
         tokens = {}
         route = []
@@ -60,9 +86,25 @@ class SearchEngine:
             matched = {isbn} if book else set()
             allowed = matched if allowed is None else allowed & matched
 
+        if allowed is None:
+            rows = self.items[start:end]
+            strategy = "價格區間二分搜尋"
+        elif len(allowed) == 1:
+            rows = self.by_isbn.get(next(iter(allowed)), [])
+            strategy = "ISBN 刊登索引"
+        else:
+            rows = merge(
+                *(self.by_isbn.get(code, []) for code in sorted(allowed)),
+                key=listing_key,
+            )
+            strategy = "反轉索引多路合併"
+
         result = []
+        scanned = 0
+
         for row in rows:
-            if allowed is not None and row["isbn"] not in allowed:
+            scanned += 1
+            if not low <= row["price"] <= high:
                 continue
             if category != "全部" and row["category"] != category:
                 continue
@@ -75,7 +117,8 @@ class SearchEngine:
             "end": end,
             "tokens": tokens,
             "route": route,
-            "scanned": len(rows),
+            "scanned": scanned,
+            "strategy": strategy,
             "keyword_used": bool(words.strip()),
             "isbn_used": bool(isbn),
         }

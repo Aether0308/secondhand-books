@@ -1,4 +1,4 @@
-"""第 8、9 章：考慮書況的分組背包與獨立窮舉驗證。"""
+"""第 8、9 章：考慮書況的分組背包、支配剪枝與獨立窮舉驗證。"""
 
 from collections import defaultdict
 from fractions import Fraction
@@ -96,6 +96,30 @@ def prepare_groups(items, budget):
     ]
 
 
+def prune_dominated(group):
+    """
+    刪除同組內被支配的刊登。
+
+    若刊登 A 的價格不高於 B 且價值不低於 B，
+    任何含 B 的方案都能把 B 換成 A，價值不降、成本不升，
+    因此 B 不可能讓最佳解變得更好。
+
+    依 (價格遞增, 價值遞減, 刊登編號遞增) 排序後，
+    只保留價值嚴格高於目前最佳價值的刊登。
+    價格及價值都相同時，保留刊登編號最小者。
+    時間 O(m log m)，m 為組內刊登數。
+    """
+    frontier = []
+
+    for option in sorted(
+        group, key=lambda x: (x.price, -x.value, x.listing_id)
+    ):
+        if not frontier or option.value > frontier[-1].value:
+            frontier.append(option)
+
+    return frontier
+
+
 def combination_count(groups):
     count = 1
 
@@ -112,14 +136,17 @@ def grouped_optimize(items, budget, *, scaling=True, show_matrix=True):
     """
     每組最多選一筆刊登。
 
+    先刪除組內被支配的刊登，再執行分組背包。
     每輪只讀取上一組的狀態，避免同 ISBN 被重複選取。
     狀態依序最大化推薦價值、最小化實際成本。
     """
     if type(scaling) is not bool or type(show_matrix) is not bool:
         raise ValueError("設定須為布林值")
 
-    groups = prepare_groups(items, budget)
+    original_groups = prepare_groups(items, budget)
+    groups = [prune_dominated(group) for group in original_groups]
     flat = [item for group in groups for item in group]
+    listing_before = sum(len(group) for group in original_groups)
 
     capacity = min(
         budget,
@@ -188,12 +215,14 @@ def grouped_optimize(items, budget, *, scaling=True, show_matrix=True):
                     selected[b] = choice
 
         decisions.append(selected)
+        original_size = len(original_groups[index - 1])
 
         trace.append({
             "階段": index,
             "書名": group[0].title,
             "ISBN": group[0].isbn,
-            "可選刊登": len(group),
+            "剪枝前刊登": original_size,
+            "剪枝後刊登": len(group),
             "改善狀態數": sum(bool(x) for x in selected),
             "目前最佳價值": current[limit][0],
             "目前最佳成本": -current[limit][1],
@@ -201,7 +230,7 @@ def grouped_optimize(items, budget, *, scaling=True, show_matrix=True):
 
         record(
             index,
-            f"{group[0].title}（{len(group)} 筆刊登）",
+            f"{group[0].title}（有效 {len(group)}／原 {original_size} 筆）",
             current,
             selected,
         )
@@ -257,7 +286,10 @@ def grouped_optimize(items, budget, *, scaling=True, show_matrix=True):
 
     result.update({
         "candidate_count": group_count,
-        "listing_count": len(flat),
+        "listing_count": listing_before,
+        "listing_before": listing_before,
+        "listing_after": len(flat),
+        "pruned": listing_before - len(flat),
         "capacity": capacity,
         "scaled_capacity": limit,
         "remaining": budget - result["cost"],
@@ -273,7 +305,8 @@ def grouped_optimize(items, budget, *, scaling=True, show_matrix=True):
         "states_saved": before - after,
         "reduction": (before - after) / before if before else 0.0,
         "transitions": transitions,
-        "combinations": combination_count(groups),
+        # 窮舉驗證使用剪枝前候選，組合數亦依原始候選計算。
+        "combinations": combination_count(original_groups),
     })
 
     return result
@@ -306,7 +339,7 @@ def grouped_greedy(items, budget):
 
 
 def grouped_exhaustive(items, budget):
-    """逐組枚舉不選或選其中一筆，不使用 DP 轉移。"""
+    """逐組枚舉不選或選其中一筆，使用剪枝前候選，不使用 DP 轉移。"""
     groups = prepare_groups(items, budget)
 
     if combination_count(groups) > MAX_COMBINATIONS:
