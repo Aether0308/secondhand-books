@@ -1353,6 +1353,8 @@ def experiment_page():
 
     if "experiment" in st.session_state:
         df = pd.DataFrame(st.session_state.experiment)
+        if "失敗查詢數" in df.columns:
+            st.caption("新版實測 · 已包含成功與失敗查詢")
         st.success(f"本次實驗耗時 {st.session_state.elapsed:.2f} 秒")
     elif (ROOT / "results.csv").exists():
         df = pd.read_csv(ROOT / "results.csv", encoding="utf-8-sig")
@@ -1529,7 +1531,7 @@ descriptions = {
     "刊登書籍": "提供書籍資料及校園面交安排。",
     "我的交易": "管理刊登、修改售價及追蹤面交進度。",
     "搜尋實驗室": "觀察索引、碰撞處理及二分搜尋。",
-    "效率實驗": "使用相同查詢目標比較三種搜尋方法。",
+    "效率實驗": "演算法強化版 · 執行新實驗後，可在表格右側查看未命中、碰撞率與記憶體用量。",
     "章節指南": "從實際功能理解五個課程章節。",
     "書目與課程匯入": "管理正式書目、課程及指定用書。",
 }
