@@ -296,6 +296,8 @@ cur.executemany("INSERT INTO courses VALUES (?, ?, ?, ?)", courses)
 cur.executemany("INSERT INTO course_books VALUES (?, ?)", course_books)
 cur.executemany("INSERT INTO listings VALUES (?, ?, ?, ?, ?, ?)", listings)
 cur.executemany("INSERT INTO orders VALUES (?, ?, ?, ?)", orders)
+from personal import seed
+seed(cur)
 conn.commit()
 
 # =========================================================

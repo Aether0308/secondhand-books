@@ -320,6 +320,8 @@ def add_cart(rows, limit=None):
     refresh(f"購物車目前有 {len(cart)} 本書")
 
 
+import reader_ui
+
 def listing_card(row, prefix):
     reasons = "".join(
         f'<div class="reason">{esc(reason)}</div>'
@@ -350,6 +352,8 @@ def listing_card(row, prefix):
 </div>
 """, unsafe_allow_html=True)
 
+    if uid:
+        st.button("查看這本書",key=f"read_{prefix}_{row['listing_id']}",on_click=reader_ui.visit,args=(history_key,row["isbn"]))
     if demo or not uid:
         return
 
@@ -859,6 +863,8 @@ def recommendation_page():
         return
 
     profile, candidates = response
+    if page=="智慧推薦":
+        candidates=reader_ui.compare(profile,candidates,listings,books,history)
 
     with st.expander("推薦代理的感知、推理與行動"):
         st.text(
@@ -909,6 +915,8 @@ def recommendation_page():
 
 
 def shelf_page():
+    if demo:
+        st.caption("教學體驗｜52 種模擬教材與 1,000 種出版書目。價格、賣家、庫存與交易皆為模擬。書目來源 Goodbooks-10k（CC BY-SA 4.0）。")
     with st.container(key='shelf_stats'):
         stats = st.columns(4)
     stats[0].metric("販售中", f"{len(listings):,} 本")
@@ -1570,6 +1578,8 @@ try:
             """, (uid,))
         }
 
+    history_key=f"recent:{mode}:{uid}"
+    history=reader_ui.panel(history_key,page,books,listings,uid,excluded) if uid else []
     if page == "探索書架":
         shelf_page()
 
@@ -1611,7 +1621,7 @@ try:
             ("第 15 章 · 資料庫",
              "六張關聯表、正規化、SQL JOIN、交易及關聯規則。"),
             ("第 20 章 · 人工智慧",
-             "規則式代理、感知、推理、行動及書況評分。"),
+             "規則式代理、感知、推理、行動，以及從讀者評分學習的協同過濾。"),
         ]:
             with st.container(border=True):
                 st.subheader(title)

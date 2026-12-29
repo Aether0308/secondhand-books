@@ -16,6 +16,10 @@ ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "secondhand-books-final.zip"
 
 PROGRAMS = [
+    "personal.py",
+    "reader_ui.py",
+    "train_books.py",
+    "check_reader.py",
     "app.py",
     "app_test_support.py",
     "backup.py",
@@ -55,6 +59,8 @@ TESTS = [
 ]
 
 DATA_AND_DOCS = [
+    "neighbors.json",
+    "GOODBOOKS-LICENSE.txt",
     "books.db",
     "results.csv",
     "requirements.txt",
