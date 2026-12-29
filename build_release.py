@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "secondhand-books-final.zip"
 
 PROGRAMS = [
+    "reading.py",
+    "pu_books.py",
     "personal.py",
     "reader_ui.py",
     "train_books.py",
@@ -38,6 +40,7 @@ PROGRAMS = [
 ]
 
 TESTS = [
+    "test_reading.py",
     "test_app.py",
     "test_app_integration.py",
     "test_backup.py",

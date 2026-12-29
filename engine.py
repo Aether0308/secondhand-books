@@ -251,7 +251,7 @@ class RecommendAgent:
             points = 0
             if isbn in required:
                 points += 50
-                reasons.append("指定用書 +50｜" + "、".join(required[isbn]))
+                reasons.append(("課綱用書 +50｜" if any("靜宜 " in x for x in required[isbn]) else "指定用書 +50｜") + "、".join(required[isbn]))
             if isbn in related:
                 points += 20
                 reasons.append("同系或通識同年級 +20")

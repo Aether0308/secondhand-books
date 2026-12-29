@@ -321,6 +321,8 @@ def add_cart(rows, limit=None):
 
 
 import reader_ui
+import pu_books
+import reading
 
 def listing_card(row, prefix):
     reasons = "".join(
@@ -916,7 +918,7 @@ def recommendation_page():
 
 def shelf_page():
     if demo:
-        st.caption("教學體驗｜52 種模擬教材與 1,000 種出版書目。價格、賣家、庫存與交易皆為模擬。書目來源 Goodbooks-10k（CC BY-SA 4.0）。")
+        st.caption("教學體驗｜11 種靜宜課綱用書、52 種模擬教材、1,000 種國際讀物。價格、庫存及交易皆為模擬。國際書目來源 Goodbooks-10k（CC BY-SA 4.0）。")
     with st.container(key='shelf_stats'):
         stats = st.columns(4)
     stats[0].metric("販售中", f"{len(listings):,} 本")
@@ -1487,6 +1489,7 @@ else:
         account_panel()
 
         if st.sidebar.button("登出"):
+            reading.finish(st.session_state,f"recent:{mode}:{uid}")
             st.session_state.clear()
             st.rerun()
     else:
@@ -1494,7 +1497,7 @@ else:
 
 
 groups = {
-    "購書": ["探索書架", "智慧推薦", "預算最佳化", "依課程找書"],
+    "購書": ["探索書架", "智慧推薦", "預算最佳化", "依課程找書","靜宜課綱用書"],
     "交易": ["購物車", "刊登書籍", "我的交易"],
     "演算法展示": ["搜尋實驗室", "效率實驗", "章節指南"],
 }
@@ -1531,6 +1534,7 @@ if not demo and not uid:
         login_panel()
 
 descriptions = {
+    "靜宜課綱用書":"依靜宜大學公開課綱整理，請以任課教師公告為準。",
     "探索書架": "搜尋書名、作者、ISBN，並比較售價與書況。",
     "智慧推薦": "從課程需求及購買關聯取得可解釋的推薦。",
     "預算最佳化": "比較兩種背包模型，查看最佳組合及計算過程。",
@@ -1579,9 +1583,11 @@ try:
         }
 
     history_key=f"recent:{mode}:{uid}"
-    history=reader_ui.panel(history_key,page,books,listings,uid,excluded) if uid else []
+    history=reader_ui.panel(history_key,page,books,listings,uid,excluded,None if demo else path) if uid else {}
     if page == "探索書架":
         shelf_page()
+    elif page=="靜宜課綱用書":
+        pu_books.page(st,books,listings,history_key,reader_ui.visit,uid)
 
     elif page in ("智慧推薦", "預算最佳化"):
         recommendation_page()

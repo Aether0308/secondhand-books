@@ -120,8 +120,9 @@ class PackageTests(unittest.TestCase):
             sum(n.startswith("docs/images/") for n in required), 6
         )
         self.assertEqual(
-            sum(n.startswith("test_") for n in required), 18
+            sum(n.startswith("test_") for n in required), 19
         )
+        self.assertTrue({"test_reading.py","reading.py","pu_books.py"} <= required)
         self.assertTrue(set(build_release.MARKERS) <= required)
 
 

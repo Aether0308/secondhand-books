@@ -2,6 +2,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 import re
+from reading import weight
 from collections import defaultdict
 
 @lru_cache(maxsize=1)
@@ -31,7 +32,21 @@ def rank(profile,base,listings,books,history):
             if score>why.get(key,(0,''))[0]:
                 why[key]=(score,label)
     sources=[(k,1.4,"購買") for k in sorted(profile["bought"])]
-    sources.extend((k,.8**i,"瀏覽") for i,k in enumerate(history[:10]) if k not in profile["bought"])
+    for i,k in enumerate(list(history)[:30]):
+        if k in profile["bought"]: continue
+        multiplier=weight(history[k]) if isinstance(history,dict) else 1
+        sources.append((k,.8**i*multiplier,"瀏覽"))
+    # Recompute a smoothed, recency-weighted category profile on each event.
+    preference=defaultdict(float)
+    for k,w,_ in sources:
+        if k in by and by[k]["category"] not in ("國際讀物","靜宜教材"):
+            preference[by[k]["category"]]+=w
+    if len(history)>=2:
+        total=sum(preference.values())+2
+        for j,b in by.items():
+            mass=preference.get(b["category"],0)
+            if mass:
+                add(j,10*mass/total,"個人類別偏好 · "+b["category"])
     features={k:terms(b) for k,b in by.items()}
     for k,w,action in sources:
         if k not in by: continue

@@ -298,6 +298,8 @@ cur.executemany("INSERT INTO listings VALUES (?, ?, ?, ?, ?, ?)", listings)
 cur.executemany("INSERT INTO orders VALUES (?, ?, ?, ?)", orders)
 from personal import seed
 seed(cur)
+import pu_books
+pu_books.seed(cur)
 conn.commit()
 
 # =========================================================
